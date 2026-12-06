@@ -41,6 +41,10 @@ const plistVersion = iosPlist.match(/<key>CFBundleShortVersionString<\/key>\s*<s
 if (plistVersion !== version) fail(`iOS Info.plist version ${plistVersion} != ${version}`);
 const bundleVersion = Number(iosPlist.match(/<key>CFBundleVersion<\/key>\s*<string>(\d+)<\/string>/)?.[1]);
 if (!Number.isInteger(bundleVersion) || bundleVersion < 1) fail('iOS Info.plist CFBundleVersion missing or invalid');
+const projectBuild = Number(iosProject.match(/CURRENT_PROJECT_VERSION:\s*(\d+)/)?.[1]);
+if (projectBuild !== bundleVersion) {
+  fail(`ios/project.yml CURRENT_PROJECT_VERSION ${projectBuild} != Info.plist CFBundleVersion ${bundleVersion}`);
+}
 if (!iosProject.includes(`MARKETING_VERSION: ${version}`)) fail('ios/project.yml MARKETING_VERSION does not match package.json');
 const iosDispatcherVersion = iosDispatcher.match(/static let version\s*=\s*"([^"]+)"/)?.[1];
 if (iosDispatcherVersion !== version) fail(`iOS RpcDispatcher version ${iosDispatcherVersion} != ${version}`);
