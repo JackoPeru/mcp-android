@@ -108,7 +108,7 @@
 ## Scope verificato
 
 - Bridge MCP stdio + trasporto TCP autenticato verso il telefono.
-- **67 tool MCP** (65 della v0.7 più `ui_done` per lo spegnimento esplicito della patina e `unlock_device` per lo sblocco esplicito).
+- **102 tool MCP** (65 della v0.7 più i 37 aggiunti fino alla v0.9.1).
 - Dual transport:
   - LAN Wi-Fi RFC1918 su TCP 8765;
   - Tailscale 100.64.0.0/10 su TCP 8765;
@@ -262,15 +262,17 @@ Questi punti richiedono collaudo end-to-end sul telefono.
   - cache endpoint LAN validata;
   - invalidazione cache LAN dopo errore di trasporto e fallback della chiamata successiva;
   - UI dual transport;
-  - discovery dei 67 tool MCP tramite stdio.
+  - discovery dei 102 tool MCP tramite stdio.
 - `build-android.ps1`: assembleDebug + testDebugUnitTest + lintDebug completati.
-- Android/JVM: **106 test, 0 failure, 0 error, 0 skipped**:
+- Android/JVM: **135 test, 0 failure, 0 error, 3 skipped** (i 3 skipped sono i test symlink di `AllFilesStoreTest`, non supportati su Windows):
   - ActionRegistryTest: 2
-  - AllFilesStoreTest: 8
+  - AgentLinkTest: 5
+  - AllFilesStoreTest: 11 (3 skipped)
   - ApkIdentityValidationTest: 4
-  - CapabilityRouterTest: 4
+  - CapabilityRouterTest: 7
   - CoordinateResolverTest: 3
   - DevicePinStoreTest: 1
+  - FeatureLogicTest: 7
   - FlowRuntimeTest: 2
   - FlowTraceTest: 1
   - FlowValidationTest: 4
@@ -284,11 +286,14 @@ Questi punti richiedono collaudo end-to-end sul telefono.
   - LowPowerSessionPolicyTest: 4
   - NetworkAddressPolicyTest: 4
   - NetworkRecoveryPolicyTest: 3
+  - RelayClientTest: 4
   - RequestScopeTest: 3
   - RpcEndpointServerPolicyTest: 3
   - RpcPolicyTest: 4
   - ScreenSnapshotStoreTest: 5
-  - SecurityValidatorsTest: 6
+  - SecretStoreTest: 4
+  - SecurityValidatorsTest: 7
+  - SessionVeilTest: 2
   - ShizukuShellServiceTest: 2
   - TraceJournalTest: 2
   - TransportDiagnosticsTest: 4
@@ -297,21 +302,22 @@ Questi punti richiedono collaudo end-to-end sul telefono.
   - UpdateManagerTest: 1
   - UpdateValidationTest: 4
   - VersioningTest: 2
-- Lint: **0 errori, 20 warning** (nessuno introdotto dal lotto corrente):
-  - targetSdk 35 non è l'ultimo SDK disponibile nell'ambiente;
-  - `androidx.core:core 1.15.0` non è l'ultima versione disponibile nell'ambiente;
-  - 12 stringhe legacy risultano ora inutilizzate dopo il redesign della UI.
+- Lint: **0 errori, 49 warning** (nessuno bloccante):
+  - 22 hardcoded string nei `setText`;
+  - 12 risorse `R.string.*` inutilizzate dopo il redesign;
+  - 8 dipendenze Gradle/androidx non aggiornate;
+  - avvisi di policy (MANAGE_EXTERNAL_STORAGE, batteria) e altri minori.
 
 ## APK
 
 - Package: `com.example.androidmcp`.
-- versionCode: **31**.
-- versionName: **0.8.20**.
+- versionCode: **38**.
+- versionName: **0.9.1**.
 - minSdk: **30**.
 - targetSdk: **35**.
-- APK: `mcp-android-0.8.20-debug.apk` (fonte primaria: GitHub Release v0.8.20).
+- APK: `mcp-android-0.9.1-debug.apk` (fonte primaria: GitHub Release v0.9.1).
 - Dimensione: vedi asset release (verificata via SHA-256 a ogni pubblicazione).
-- SHA-256: vedi `mcp-android-0.8.20-debug.apk.sha256` nella GitHub Release v0.8.20.
+- SHA-256: vedi `mcp-android-0.9.1-debug.apk.sha256` nella GitHub Release v0.9.1.
 - APK Signature Scheme v2: **valida**.
 - Signer: **1**.
 - Chiave: RSA 2048, Android Debug.
@@ -391,4 +397,4 @@ Misurare separatamente per alcune ore:
 
 ## Stato
 
-Implementazione software/build **completa per v0.8.20**, con secure LAN transport e updater in stile HermesHub. La release è pronta per il collaudo fisico, ma broadcast/routing reale, packet capture su rete fisica, updater su dispositivo reale e consumo batteria non vengono dichiarati verificati finché non vengono provati sul telefono.
+Implementazione software/build **completa per v0.9.1**, con secure LAN transport e updater in stile HermesHub. La release è pronta per il collaudo fisico, ma broadcast/routing reale, packet capture su rete fisica, updater su dispositivo reale e consumo batteria non vengono dichiarati verificati finché non vengono provati sul telefono.

@@ -150,7 +150,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const server = createIosMcpServer(new IosClient(readIosConfig()));
     await server.connect(new StdioServerTransport());
   } catch {
-    console.error('iOS MCP startup failed. Configure IOS_MCP_TOKEN plus a LAN/Tailscale endpoint or LAN discovery.');
+    console.error('iOS MCP startup failed. Configure IOS_MCP_TOKEN plus IOS_MCP_LAN_URL or IOS_MCP_TAILSCALE_URL.');
     process.exitCode = 1;
   }
 }

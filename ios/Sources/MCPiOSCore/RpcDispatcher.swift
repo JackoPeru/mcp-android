@@ -12,7 +12,7 @@ import UniformTypeIdentifiers
 ///  - File limitati al sandbox + bookmark UIDocumentPicker (niente SAF globale).
 public final class RpcDispatcher {
     public static let service = "ios-private-mcp"
-    public static let version = "0.8.20"
+    public static let version = "0.9.1"
 
     private let files: FileStore
     private let now: () -> Date

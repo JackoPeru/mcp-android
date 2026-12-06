@@ -12,6 +12,9 @@ const bridge = fs.readFileSync(new URL('../bridge/server.js', import.meta.url), 
 const iosBridge = fs.readFileSync(new URL('../bridge/ios-server.js', import.meta.url), 'utf8');
 const iosPlist = fs.readFileSync(new URL('../ios/MCPiOS/Info.plist', import.meta.url), 'utf8');
 const iosProject = fs.readFileSync(new URL('../ios/project.yml', import.meta.url), 'utf8');
+const iosDispatcher = fs.readFileSync(new URL('../ios/Sources/MCPiOSCore/RpcDispatcher.swift', import.meta.url), 'utf8');
+const capabilityRouter = fs.readFileSync(new URL('../android/app/src/main/java/com/example/androidmcp/CapabilityRouter.java', import.meta.url), 'utf8');
+const mcpConfig = fs.readFileSync(new URL('../mcp-config.example.json', import.meta.url), 'utf8');
 const buildScript = fs.readFileSync(new URL('../build-android.ps1', import.meta.url), 'utf8');
 const releaseWorkflow = fs.readFileSync(new URL('../.github/workflows/release.yml', import.meta.url), 'utf8');
 const publishScript = fs.readFileSync(new URL('../publish-release.ps1', import.meta.url), 'utf8');
@@ -24,6 +27,8 @@ if (lock.version !== version || lock.packages?.['']?.version !== version) {
 
 const gradleVersion = gradle.match(/versionName\s+'([^']+)'/)?.[1];
 if (gradleVersion !== version) fail(`Gradle versionName ${gradleVersion} != ${version}`);
+const versionCode = Number(gradle.match(/versionCode\s+(\d+)/)?.[1]);
+if (!Number.isInteger(versionCode) || versionCode < 1) fail('Gradle versionCode missing or invalid');
 
 const bridgeVersion = bridge.match(/MCP_VERSION\s*=\s*['"]([^'"]+)['"]/)?.[1]
   ?? bridge.match(/new\s+McpServer\s*\(\s*\{\s*name\s*:\s*['"]android-private-mcp['"]\s*,\s*version\s*:\s*(?:MCP_VERSION|['"]([^'"]+)['"])/)?.[2]
@@ -34,7 +39,17 @@ const iosBridgeVersion = iosBridge.match(/IOS_MCP_VERSION\s*=\s*['"]([^'"]+)['"]
 if (iosBridgeVersion !== version) fail(`iOS MCP server version ${iosBridgeVersion} != ${version}`);
 const plistVersion = iosPlist.match(/<key>CFBundleShortVersionString<\/key>\s*<string>([^<]+)<\/string>/)?.[1];
 if (plistVersion !== version) fail(`iOS Info.plist version ${plistVersion} != ${version}`);
+const bundleVersion = Number(iosPlist.match(/<key>CFBundleVersion<\/key>\s*<string>(\d+)<\/string>/)?.[1]);
+if (!Number.isInteger(bundleVersion) || bundleVersion < 1) fail('iOS Info.plist CFBundleVersion missing or invalid');
 if (!iosProject.includes(`MARKETING_VERSION: ${version}`)) fail('ios/project.yml MARKETING_VERSION does not match package.json');
+const iosDispatcherVersion = iosDispatcher.match(/static let version\s*=\s*"([^"]+)"/)?.[1];
+if (iosDispatcherVersion !== version) fail(`iOS RpcDispatcher version ${iosDispatcherVersion} != ${version}`);
+
+try {
+  JSON.parse(mcpConfig);
+} catch (error) {
+  fail(`mcp-config.example.json is not valid JSON: ${error.message}`);
+}
 
 if (!buildScript.includes('mcp-android-$version-debug.apk')) {
   fail('build-android.ps1 does not derive the APK name from package.json version');
@@ -54,6 +69,24 @@ for (const expected of expectedCounts) {
   if (expected !== toolCount) {
     fail(`MCP tool count drift: server has ${toolCount}, tests expect ${expected} (update tests + docs)`);
   }
+}
+
+const bridgeToolNames = [...bridge.matchAll(/^\s*\['([a-z_]+)', '/gm)].map(match => match[1]);
+const missingInRouter = bridgeToolNames.filter(name => !capabilityRouter.includes(`"android_${name}"`));
+if (missingInRouter.length) {
+  fail(`CapabilityRouter is missing ${missingInRouter.length} bridge tools: ${missingInRouter.join(', ')}`);
+}
+
+const docs = ['../README.md', '../docs/acceptance.md']
+  .map(relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8')).join('\n');
+for (const match of docs.matchAll(/(\d+)\s+tool MCP|dei\s+(\d+)\s+tool/g)) {
+  const claimed = Number(match[1] ?? match[2]);
+  if (claimed !== toolCount) fail(`Docs claim ${claimed} MCP tools, server has ${toolCount}`);
+}
+const parityAndroidTools = fs.readFileSync(new URL('../docs/ios-parity.md', import.meta.url), 'utf8')
+  .match(/`android_\*`\s*\((\d+)\+batch\)/)?.[1];
+if (Number(parityAndroidTools) !== toolCount) {
+  fail(`docs/ios-parity.md claims ${parityAndroidTools} Android tools, server has ${toolCount}`);
 }
 
 const iosToolDefinitions = iosBridge.match(/^\s*\['[a-z_]+', '/gm) ?? [];

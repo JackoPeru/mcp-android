@@ -13,7 +13,7 @@ export function readIosConfig(env = process.env) {
   if (!/^[a-f0-9]{64}$/.test(token)) throw new Error('IOS_MCP_TOKEN must contain the 64 hex characters shown by the phone.');
   const preference = (env.IOS_MCP_TRANSPORT ?? 'auto').toLowerCase();
   if (!['auto', 'lan', 'tailscale'].includes(preference)) throw new Error('IOS_MCP_TRANSPORT must be auto, lan, or tailscale.');
-  const discoveryRaw = (env.IOS_MCP_DISCOVERY ?? 'true').toLowerCase();
+  const discoveryRaw = (env.IOS_MCP_DISCOVERY ?? 'false').toLowerCase();
   if (!['true', 'false', '1', '0'].includes(discoveryRaw)) throw new Error('IOS_MCP_DISCOVERY must be true/false or 1/0.');
   const discovery = discoveryRaw === 'true' || discoveryRaw === '1';
   const legacyRaw = env.IOS_MCP_URL ?? '';

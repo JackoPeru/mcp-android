@@ -268,7 +268,7 @@ public final class AllFilesStore {
         requireRoot(rootId);
         requirePath(path);
         if (path.isEmpty()) throw new ApiException("INVALID_ARGUMENT", "Cannot create root");
-        File directory = resolve(path);
+        File directory = recheck(resolve(path));
         if (directory.exists()) throw new ApiException("ALREADY_EXISTS", "Path already exists");
         if (!directory.mkdir()) throw new ApiException("WRITE_FAILED", "Directory creation failed");
         return okResult();
@@ -280,11 +280,10 @@ public final class AllFilesStore {
         if (path.isEmpty() || !SecurityValidators.isValidFileName(newName)) {
             throw new ApiException("INVALID_ARGUMENT", "Invalid rename");
         }
-        File source = resolve(path);
+        File source = recheck(resolve(path));
         if (!source.exists()) throw new ApiException("NOT_FOUND", "Path not found");
         File parent = source.getParentFile();
-        File dest = new File(parent, newName);
-        if (!isInsideBase(dest)) throw new ApiException("INVALID_ARGUMENT", "Invalid rename");
+        File dest = recheck(new File(parent, newName));
         if (dest.exists()) throw new ApiException("ALREADY_EXISTS", "Name already exists");
         if (!source.renameTo(dest)) throw new ApiException("WRITE_FAILED", "Rename failed");
         return okResult();
@@ -298,11 +297,11 @@ public final class AllFilesStore {
                 || (!path.isEmpty() && targetDirectory.startsWith(path + "/"))) {
             throw new ApiException("INVALID_ARGUMENT", "Invalid move target");
         }
-        File source = resolve(path);
+        File source = recheck(resolve(path));
         if (!source.exists()) throw new ApiException("NOT_FOUND", "Path not found");
-        File target = resolve(targetDirectory);
+        File target = recheck(resolve(targetDirectory));
         if (!target.isDirectory()) throw new ApiException("NOT_A_DIRECTORY", "Move target is not a directory");
-        File dest = new File(target, source.getName());
+        File dest = recheck(new File(target, source.getName()));
         if (dest.exists()) throw new ApiException("ALREADY_EXISTS", "Name already exists");
         if (!source.renameTo(dest)) throw new ApiException("WRITE_FAILED", "Move failed");
         return okResult();
@@ -313,11 +312,11 @@ public final class AllFilesStore {
         requirePath(path);
         requirePath(targetDirectory);
         if (path.isEmpty()) throw new ApiException("INVALID_ARGUMENT", "Cannot copy root");
-        File source = resolve(path);
+        File source = recheck(resolve(path));
         if (!source.exists()) throw new ApiException("NOT_FOUND", "Path not found");
-        File target = resolve(targetDirectory);
+        File target = recheck(resolve(targetDirectory));
         if (!target.isDirectory()) throw new ApiException("NOT_A_DIRECTORY", "Copy target is not a directory");
-        File dest = new File(target, source.getName());
+        File dest = recheck(new File(target, source.getName()));
         if (dest.exists()) throw new ApiException("ALREADY_EXISTS", "Name already exists");
         int[] counter = {0};
         try {
@@ -332,7 +331,7 @@ public final class AllFilesStore {
         requireRoot(rootId);
         requirePath(path);
         if (path.isEmpty()) throw new ApiException("INVALID_ARGUMENT", "Cannot delete authorized root");
-        File source = resolve(path);
+        File source = recheck(resolve(path));
         if (!source.exists()) throw new ApiException("NOT_FOUND", "Path not found");
         int[] counter = {0};
         if (!deleteRecursive(source, counter)) throw new ApiException("WRITE_FAILED", "Delete failed");
@@ -357,6 +356,23 @@ public final class AllFilesStore {
             throw new ApiException("OPERATION_UNSUPPORTED", "System directory is not accessible");
         }
         return target;
+    }
+
+    /**
+     * TOCTOU re-check for mutations that cannot hold an open handle: resolve
+     * again right before acting so a swapped path cannot escape the root.
+     */
+    private File recheck(File target) throws ApiException {
+        final File canonical;
+        try {
+            canonical = target.getCanonicalFile();
+        } catch (IOException e) {
+            throw new ApiException("FILE_IO", "Unable to resolve path");
+        }
+        if (!isInsideBase(canonical)) {
+            throw new ApiException("INVALID_ARGUMENT", "Path escapes shared storage");
+        }
+        return canonical;
     }
 
     private boolean isInsideBase(File target) {

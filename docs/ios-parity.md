@@ -3,19 +3,21 @@
 La parità 1:1 con Android è **impossibile su iOS stock**: Apple vieta
 AccessibilityService cross-app, Notification Listener cross-app, shell,
 controllo touch di sistema e server in background permanenti. Questa versione
-iOS riusa **lo stesso disegno di sicurezza** (token 256-bit, discovery HMAC,
+iOS riusa **lo stesso disegno di sicurezza** (token 256-bit,
 `/hello` + AES-256-GCM con chiavi separate, bearer su Tailscale) con
 **dominio separato** (`mcp-ios-*`), ma espone solo ciò che iOS consente.
+L'app iOS non implementa il responder UDP di discovery: il bridge richiede
+`IOS_MCP_LAN_URL` o `IOS_MCP_TAILSCALE_URL`.
 
 ## Stesso protocollo, dominio separato
 
 | | Android | iOS |
 |---|---|---|
-| Porte | TCP 8765 + UDP 8766 | TCP 8765 + UDP 8766 |
-| LAN | HMAC discovery + `/hello` + AES-256-GCM | identico, dominio `mcp-ios-*` |
+| Porte | TCP 8765 + UDP 8766 | TCP 8765 (niente UDP discovery) |
+| LAN | HMAC discovery + `/hello` + AES-256-GCM | `/hello` + AES-256-GCM con URL esplicito |
 | Tailscale | bearer su tunnel WireGuard | identico |
 | Token | 64 hex, Keystore cifrato | 64 hex, Keychain |
-| Bridge | `ANDROID_MCP_*` + `android_*` (67+batch) | `IOS_MCP_*` + `ios_*` (28+batch) |
+| Bridge | `ANDROID_MCP_*` + `android_*` (102+batch) | `IOS_MCP_*` + `ios_*` (28+batch) |
 
 I token non sono intercambiabili tra le due app.
 
@@ -44,7 +46,7 @@ I token non sono intercambiabili tra le due app.
 1. Apri `ios/` con Xcode 16+ su Mac (oppure `xcodegen generate` da `project.yml`), firma con il tuo Team, installa su iPhone (iOS 17+).
 2. Apri MCP iOS → **Ruota** → **Copia token** → **Avvia controllo remoto**. Tieni l'app in primo piano: in background iOS sospende il server.
 3. Facoltativo: importa cartelle con UIDocumentPicker (restano via bookmark) e crea Scorciatoie richiamabili con `ios_shortcut_run`.
-4. Sul PC: `npm ci --ignore-scripts`, poi configura `IOS_MCP_TOKEN` + `IOS_MCP_TAILSCALE_URL` / `IOS_MCP_LAN_URL` oppure discovery (`IOS_MCP_DISCOVERY=true`), vedi `mcp-config.example.json`.
+4. Sul PC: `npm ci --ignore-scripts`, poi configura `IOS_MCP_TOKEN` + `IOS_MCP_TAILSCALE_URL` / `IOS_MCP_LAN_URL` (la discovery UDP non è disponibile su iOS), vedi `mcp-config.example.json`.
 5. Test: `npm test` (include `tests/ios.test.js`), poi `ios_status` → `ios_device_info` → `ios_file_roots` → `ios_shortcut_run`.
 
 ## Build

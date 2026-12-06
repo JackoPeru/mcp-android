@@ -210,7 +210,7 @@ public final class CapabilityRouter {
                         "android_ui_set_text", "android_ui_wait_for", "android_screenshot",
                         "android_tap", "android_double_tap", "android_long_press", "android_swipe",
                         "android_drag", "android_pinch", "android_scroll", "android_press_key",
-                        "android_input_text", "android_global_action"))
+                        "android_input_text", "android_global_action", "android_ui_done"))
                 .put("appsSystem", names(
                         "android_status", "android_launch_app", "android_apps",
                         "android_app_details", "android_open_app_settings", "android_device_info",
@@ -221,6 +221,27 @@ public final class CapabilityRouter {
                         "android_notification_dismiss", "android_notification_reply",
                         "android_media_sessions", "android_media_action",
                         "android_events", "android_events_wait"))
+                .put("capture", names(
+                        "android_media_list", "android_media_read", "android_media_delete",
+                        "android_photo_capture", "android_torch_set", "android_torch_status",
+                        "android_audio_record_start", "android_audio_record_stop",
+                        "android_audio_record_status", "android_screen_record_start",
+                        "android_screen_record_stop", "android_screen_record_status",
+                        "android_capture_stop_all"))
+                .put("communication", names(
+                        "android_sms_prepare", "android_sms_send", "android_sms_open_composer",
+                        "android_sms_list", "android_call_dial", "android_call_prepare",
+                        "android_call", "android_contacts_search"))
+                .put("health", names(
+                        "android_health_status", "android_health_read",
+                        "android_health_aggregate", "android_health_request_permissions"))
+                .put("device", names(
+                        "android_unlock_device", "android_current_app",
+                        "android_network_status", "android_location_get"))
+                .put("assistant", names(
+                        "android_speak", "android_speak_stop", "android_tts_status",
+                        "android_alarm_set", "android_timer_set"))
+                .put("relay", names("android_relay_status", "android_relay_configure"))
                 .put("files", names(
                         "android_file_roots", "android_file_list", "android_file_stat",
                         "android_file_read", "android_file_search", "android_file_write",
@@ -245,7 +266,13 @@ public final class CapabilityRouter {
                         "android_events_wait", "android_shell_status", "android_shizuku_status",
                         "android_privileged_status", "android_capabilities", "android_logcat",
                         "android_diagnostics", "android_file_roots", "android_file_list",
-                        "android_file_stat", "android_file_read", "android_file_search"))
+                        "android_file_stat", "android_file_read", "android_file_search",
+                        "android_media_list", "android_media_read", "android_torch_status",
+                        "android_audio_record_status", "android_screen_record_status",
+                        "android_sms_list", "android_contacts_search", "android_health_status",
+                        "android_health_read", "android_health_aggregate", "android_location_get",
+                        "android_tts_status", "android_current_app", "android_network_status",
+                        "android_relay_status"))
                 .put("mutating", names(
                         "android_ui_click", "android_ui_set_text", "android_tap",
                         "android_double_tap", "android_long_press", "android_swipe", "android_drag",
@@ -257,9 +284,18 @@ public final class CapabilityRouter {
                         "android_media_action", "android_volume_set", "android_shell",
                         "android_shizuku_shell", "android_file_write", "android_file_mkdir",
                         "android_file_rename", "android_file_move", "android_file_copy",
-                        "android_act_and_observe", "android_flow", "android_batch"))
+                        "android_act_and_observe", "android_flow", "android_batch",
+                        "android_ui_done", "android_unlock_device", "android_photo_capture",
+                        "android_torch_set", "android_audio_record_start",
+                        "android_audio_record_stop", "android_screen_record_start",
+                        "android_screen_record_stop", "android_capture_stop_all",
+                        "android_sms_prepare", "android_sms_send", "android_sms_open_composer",
+                        "android_call_dial", "android_call_prepare", "android_call",
+                        "android_health_request_permissions", "android_speak", "android_speak_stop",
+                        "android_alarm_set", "android_timer_set", "android_relay_configure",
+                        "android_media_delete"))
                 .put("destructive", names(
-                        "android_force_stop_app", "android_file_delete"))
+                        "android_force_stop_app", "android_file_delete", "android_media_delete"))
                 .put("outcomeUncertainOnTimeout", names(
                         "android_ui_click", "android_ui_set_text", "android_tap",
                         "android_double_tap", "android_long_press", "android_swipe", "android_drag",
@@ -268,7 +304,13 @@ public final class CapabilityRouter {
                         "android_notification_open", "android_notification_dismiss",
                         "android_notification_reply", "android_shell", "android_shizuku_shell",
                         "android_force_stop_app", "android_act_and_observe", "android_flow",
-                        "android_batch"));
+                        "android_batch", "android_unlock_device", "android_photo_capture",
+                        "android_torch_set", "android_audio_record_start",
+                        "android_audio_record_stop", "android_screen_record_start",
+                        "android_screen_record_stop", "android_capture_stop_all",
+                        "android_sms_prepare", "android_sms_send", "android_call_dial",
+                        "android_call_prepare", "android_call", "android_alarm_set",
+                        "android_timer_set", "android_relay_configure"));
     }
 
     private static JSONArray names(String... values) {

@@ -11,7 +11,7 @@ App Android + server MCP per usare il proprio telefono da un agente: loop semant
 - Termux >= 0.109 da F-Droid (la versione Play Store è obsoleta) solo se si vuole usare android_shell; il permesso Run commands in Termux environment resta separato e deve essere concesso dall'utente. In Termux serve anche `mkdir -p ~/.termux && grep -q allow-external-apps ~/.termux/termux.properties 2>/dev/null || echo "allow-external-apps=true" >> ~/.termux/termux.properties && termux-reload-settings`. Su OxygenOS aggressivi, togli MCP Android dall'ottimizzazione batteria se i comandi falliscono all'avvio.
 - Shizuku 11+ solo se si vuole usare android_shizuku_shell. Su Android 11+ Shizuku può essere avviato tramite Wireless debugging; se viene avviato come shell il comando gira come UID 2000, se l'utente lo avvia esplicitamente con root gira come UID 0.
 
-La v0.8.20 mantiene i **due trasporti indipendenti** della v0.8.2 e porta l'updater Android allo stesso flusso esplicito usato da HermesHub:
+La v0.9.1 mantiene i **due trasporti indipendenti** della v0.8.2 e porta l'updater Android allo stesso flusso esplicito usato da HermesHub:
 
 - **Controlla → Scarica aggiornamento → Installa aggiornamento**;
 - APK scaricato in `.part`, verificato per dimensione/SHA-256/package/versionCode/firma prima di diventare installabile;
@@ -216,7 +216,7 @@ Le operazioni concorrenti sono separate per dominio: filesystem, UI e shell hann
 
 ## Consumo batteria
 
-La v0.8.20 conserva la modalità ultra-low-power della v0.7.2 e il dual transport event-driven:
+La v0.9.1 conserva la modalità ultra-low-power della v0.7.2 e il dual transport event-driven:
 
 - il listener TCP resta bloccato su `accept()` quando non arrivano richieste, quindi non esegue polling; HMAC/AES-GCM vengono calcolati solo quando arriva discovery/traffico RPC;
 - il pool RPC mantiene **0 worker permanenti** a riposo e crea thread solo quando arriva una richiesta;

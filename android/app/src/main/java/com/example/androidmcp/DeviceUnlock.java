@@ -1,6 +1,7 @@
 package com.example.androidmcp;
 
 import android.app.KeyguardManager;
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Point;
 import android.os.PowerManager;
@@ -27,21 +28,18 @@ public final class DeviceUnlock {
 
     /**
      * Separate opt-in for unlock via RPC, default off. Saving a PIN alone does
-     * not enable remote unlock: the in-app UI must call
-     * {@link #setRpcUnlockAllowed}(true) first, since anyone holding the MCP
-     * token could otherwise request one attempt per call.
+     * not enable remote unlock: the in-app switch must enable this first, since
+     * anyone holding the MCP token could otherwise request one attempt per call.
      */
     private static final String KEY_RPC_UNLOCK = "rpc_unlock_allowed";
-    private static volatile boolean rpcUnlockAllowed = false;
 
-    public static void setRpcUnlockAllowed(boolean allowed) { rpcUnlockAllowed = allowed; }
-    public static boolean isRpcUnlockAllowed() { return rpcUnlockAllowed; }
+    @SuppressLint("ApplySharedPref") // revoking must hit disk before the next RPC
     public static void setRpcUnlockAllowed(Context ctx, boolean allowed) {
-        PrefsFlags.prefs(ctx).edit().putBoolean(KEY_RPC_UNLOCK, allowed).apply();
-        rpcUnlockAllowed = allowed;
+        // commit(), not apply(): revoking must be on disk before the next RPC.
+        PrefsFlags.prefs(ctx).edit().putBoolean(KEY_RPC_UNLOCK, allowed).commit();
     }
     public static boolean isRpcUnlockAllowed(Context ctx) {
-        return rpcUnlockAllowed || PrefsFlags.prefs(ctx).getBoolean(KEY_RPC_UNLOCK, false);
+        return PrefsFlags.prefs(ctx).getBoolean(KEY_RPC_UNLOCK, false);
     }
 
     private DeviceUnlock() { }

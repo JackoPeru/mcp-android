@@ -238,6 +238,7 @@ public final class RelayClient {
         String line = in.readLine();
         if (line == null) return null;
         if (line.length() > MAX_FRAME_CHARS) throw new IOException("relay frame too large");
+        if (!SecurityValidators.isBoundedJson(line)) throw new IOException("relay frame depth out of bounds");
         try {
             return new JSONObject(line);
         } catch (JSONException e) {
