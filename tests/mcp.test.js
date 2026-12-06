@@ -252,7 +252,17 @@ test('native Accessibility operations cannot remain permanently busy after a los
   const accessibility = fs.readFileSync(new URL('../android/app/src/main/java/com/example/androidmcp/McpAccessibilityService.java', import.meta.url), 'utf8');
   assert.match(accessibility, /AtomicLong\s+nativeGeneration/);
   assert.match(accessibility, /releaseNative\(long\s+generation\)/);
-  assert.match(accessibility, /postDelayed\([^;]*releaseNative\(operationGeneration\)/s);
+  assert.match(accessibility, /postDelayed\(\s*\(\)\s*->\s*(?:\{[^{}]*releaseNative\(operationGeneration\)[^{}]*\}|releaseNative\(operationGeneration\))\s*,\s*OP_TIMEOUT_MS\)/s);
+});
+
+test('agent gestures cannot press the human STOP pill', () => {
+  const accessibility = fs.readFileSync(new URL('../android/app/src/main/java/com/example/androidmcp/McpAccessibilityService.java', import.meta.url), 'utf8');
+  const veil = fs.readFileSync(new URL('../android/app/src/main/java/com/example/androidmcp/SessionVeil.java', import.meta.url), 'utf8');
+  assert.match(accessibility, /SessionVeil\.suspendStopTouch\(startPoints\)/);
+  assert.match(accessibility, /postDelayed\(dispatch, STOP_PILL_SETTLE_MS\)/);
+  assert.match(accessibility, /SessionVeil\.resumeStopTouch\(\)/);
+  assert.match(veil, /static boolean suspendStopTouch/);
+  assert.match(veil, /FLAG_NOT_TOUCHABLE/);
 });
 
 const expectedSigner = '7be7c380f31c81c050a86ea8cefd4ec3bd41972ddd864a8edb97b1e20c84823f';

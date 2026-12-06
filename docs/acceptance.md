@@ -1,4 +1,10 @@
-# Acceptance v0.9.0
+# Acceptance v0.9.1
+
+## Delta v0.9.1 (06/12/2026)
+
+- Pill STOP umano-only: quando un gesto dell'agente parte sopra la pill, la finestra diventa `FLAG_NOT_TOUCHABLE` per la durata del gesto; il tap arriva al controllo dell'app sotto (es. "Continua") invece di fermare la sessione. Vale per tap, double tap, long press, swipe, drag, pinch, scroll, flow e sblocco; il dito umano ferma la sessione come prima. La pill resta invisibile agli screenshot e fuori dall'albero accessibilità.
+- Verifiche locali: 135 unit test JVM, lint e assemble Android verdi; 85 test Node e version-check verdi. Il workflow `release.yml` ripete `npm run check` e verifica la firma del certificato storico prima di pubblicare.
+- Da verificare sul telefono: tap reale dell'agente su un pulsante dell'app che cade sotto la pill.
 
 ## Delta v0.9.0 (15/11/2026)
 

@@ -35,6 +35,12 @@ public final class McpAccessibilityService extends AccessibilityService {
     private static final int MAX_NODES = 500;
     private static final int MAX_NODE_TEXT = 512;
     private static final long OP_TIMEOUT_MS = 4_000;
+    /**
+     * Let the pill's non-touchable flag reach WindowManager before injecting:
+     * updateViewLayout only schedules the next traversal, and the gesture must
+     * land underneath, not on the human STOP control.
+     */
+    private static final long STOP_PILL_SETTLE_MS = 50;
     private static final AtomicReference<McpAccessibilityService> ACTIVE = new AtomicReference<>();
 
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -172,7 +178,7 @@ public final class McpAccessibilityService extends AccessibilityService {
     public boolean tap(long x, long y) throws ApiException {
         return gesture(new GestureDescription.Builder()
                 .addStroke(new GestureDescription.StrokeDescription(path(x, y, x, y), 0, 80))
-                .build());
+                .build(), false, x, y);
     }
 
     /**
@@ -206,10 +212,10 @@ public final class McpAccessibilityService extends AccessibilityService {
                 root.recycle();
             }
         });
-        return gestureOnKeyguard(new GestureDescription.Builder()
+        return gesture(new GestureDescription.Builder()
                 .addStroke(new GestureDescription.StrokeDescription(
                         path(center[0], center[1], center[0], center[1]), 0, 80))
-                .build());
+                .build(), true, center[0], center[1]);
     }
 
     private AccessibilityNodeInfo findDigit(AccessibilityNodeInfo node, String digit, boolean scoped) {
@@ -234,7 +240,7 @@ public final class McpAccessibilityService extends AccessibilityService {
     public boolean longPress(long x, long y, long durationMs) throws ApiException {
         return gesture(new GestureDescription.Builder()
                 .addStroke(new GestureDescription.StrokeDescription(path(x, y, x, y), 0, durationMs))
-                .build());
+                .build(), false, x, y);
     }
 
     public boolean doubleTap(long x, long y) throws ApiException {
@@ -242,13 +248,13 @@ public final class McpAccessibilityService extends AccessibilityService {
                 .addStroke(new GestureDescription.StrokeDescription(path(x, y, x, y), 0, 70))
                 .addStroke(new GestureDescription.StrokeDescription(path(x, y, x, y), 150, 70))
                 .build();
-        return gesture(description);
+        return gesture(description, false, x, y);
     }
 
     public boolean swipe(long x1, long y1, long x2, long y2, long durationMs) throws ApiException {
         return gesture(new GestureDescription.Builder()
                 .addStroke(new GestureDescription.StrokeDescription(path(x1, y1, x2, y2), 0, durationMs))
-                .build());
+                .build(), false, x1, y1);
     }
 
     public boolean drag(long x1, long y1, long x2, long y2, long durationMs) throws ApiException {
@@ -282,7 +288,7 @@ public final class McpAccessibilityService extends AccessibilityService {
                 .addStroke(new GestureDescription.StrokeDescription(
                         path(rightStart, centerY, rightEnd, centerY), 0, durationMs))
                 .build();
-        return gesture(description);
+        return gesture(description, false, leftStart, centerY, rightStart, centerY);
     }
 
     public boolean scrollDirection(String direction) throws ApiException {
@@ -556,21 +562,18 @@ public final class McpAccessibilityService extends AccessibilityService {
         }
     }
 
-    private boolean gesture(GestureDescription description) throws ApiException {
-        return gesture(description, false);
-    }
-
     /**
-     * Gesture path for the keyguard during an explicit unlock: skips ONLY the
-     * locked-screen guard. Reachable solely through {@code unlock_device},
+     * Injects an agent gesture. {@code allowLocked} skips ONLY the
+     * locked-screen guard: it is reachable solely through {@code unlock_device},
      * which itself requires the in-app stored PIN plus lockout policy, so a
      * locked screen stays off-limits to every other RPC.
+     *
+     * @param startPoints flat x,y down points; they alone choose the touch
+     *                    target window, so they are the only ones the human
+     *                    STOP pill has to be hidden from.
      */
-    public boolean gestureOnKeyguard(GestureDescription description) throws ApiException {
-        return gesture(description, true);
-    }
-
-    private boolean gesture(GestureDescription description, boolean allowLocked) throws ApiException {
+    private boolean gesture(GestureDescription description, boolean allowLocked,
+                            float... startPoints) throws ApiException {
         if (nativeBusy.get()) throw new ApiException("BUSY", "Native operation in flight");
         java.util.concurrent.CompletableFuture<Boolean> future = new java.util.concurrent.CompletableFuture<>();
         RequestScope scope = RequestScope.CURRENT.get();
@@ -586,21 +589,49 @@ public final class McpAccessibilityService extends AccessibilityService {
                 // self-healing if a vendor implementation loses that callback. The
                 // generation check prevents this delayed release from unlocking a newer
                 // operation that started after this gesture completed.
-                main.postDelayed(() -> releaseNative(operationGeneration), OP_TIMEOUT_MS);
-                if (!dispatchGesture(description, new GestureResultCallback() {
-                    @Override public void onCompleted(GestureDescription gesture) {
-                        releaseNative(operationGeneration);
-                        future.complete(true);
-                    }
-                    @Override public void onCancelled(GestureDescription gesture) {
-                        releaseNative(operationGeneration);
-                        future.complete(false);
-                    }
-                }, main)) {
+                main.postDelayed(() -> {
+                    SessionVeil.resumeStopTouch();
                     releaseNative(operationGeneration);
-                    future.complete(false);
-                }
+                }, OP_TIMEOUT_MS);
+                // The human STOP pill must never receive an agent gesture. When a
+                // down point is on it, make it non-touchable first so the tap lands
+                // on the app control underneath.
+                final boolean pausedStopPill = SessionVeil.suspendStopTouch(startPoints);
+                Runnable dispatch = () -> {
+                    if (future.isDone()) {
+                        SessionVeil.resumeStopTouch();
+                        releaseNative(operationGeneration);
+                        return;
+                    }
+                    try {
+                        if (!dispatchGesture(description, new GestureResultCallback() {
+                            @Override public void onCompleted(GestureDescription gesture) {
+                                SessionVeil.resumeStopTouch();
+                                releaseNative(operationGeneration);
+                                future.complete(true);
+                            }
+                            @Override public void onCancelled(GestureDescription gesture) {
+                                SessionVeil.resumeStopTouch();
+                                releaseNative(operationGeneration);
+                                future.complete(false);
+                            }
+                        }, main)) {
+                            SessionVeil.resumeStopTouch();
+                            releaseNative(operationGeneration);
+                            future.complete(false);
+                        }
+                    } catch (RuntimeException e) {
+                        SessionVeil.resumeStopTouch();
+                        releaseNative(operationGeneration);
+                        future.completeExceptionally(e);
+                    }
+                };
+                // updateViewLayout only schedules the next traversal: give it one
+                // frame before injecting so the pill cannot swallow the gesture.
+                if (pausedStopPill) main.postDelayed(dispatch, STOP_PILL_SETTLE_MS);
+                else dispatch.run();
             } catch (Exception e) {
+                SessionVeil.resumeStopTouch();
                 if (generation != 0) releaseNative(generation);
                 future.completeExceptionally(e);
             }
@@ -635,9 +666,9 @@ public final class McpAccessibilityService extends AccessibilityService {
 
     /** Swipe used only by the explicit unlock flow on the keyguard. */
     public boolean swipeOnKeyguard(long x1, long y1, long x2, long y2, long durationMs) throws ApiException {
-        return gestureOnKeyguard(new GestureDescription.Builder()
+        return gesture(new GestureDescription.Builder()
                 .addStroke(new GestureDescription.StrokeDescription(path(x1, y1, x2, y2), 0, durationMs))
-                .build());
+                .build(), true, x1, y1);
     }
 
     private Path path(long x1, long y1, long x2, long y2) {

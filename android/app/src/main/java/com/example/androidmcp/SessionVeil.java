@@ -24,8 +24,10 @@ import android.widget.Button;
  *   <li>a full-screen wave animation, deliberately NOT touchable: a touchable
  *   full-screen layer would also swallow the agent's own injected gestures,
  *   which travel through the same input pipeline;</li>
- *   <li>a small touchable STOP pill at bottom-center that instantly stops the
- *   session if the agent misbehaves.</li>
+ *   <li>a small STOP pill at bottom-center that instantly stops the
+ *   session if the agent misbehaves. It is human-only: an agent gesture
+ *   starting on the pill finds it non-touchable and lands on the app control
+ *   underneath instead.</li>
  * </ul>
  * Without the "Display over other apps" special access the session works
  * exactly as before, just without indicators (see {@link #canShow}).
@@ -136,6 +138,79 @@ public final class SessionVeil {
         } catch (RuntimeException e) {
             return false;
         }
+    }
+
+    /**
+     * Keeps the human-only STOP pill out of agent gestures. Injected taps
+     * travel the normal input pipeline, so an agent filling a form whose
+     * button sits under the pill would stop the session instead. While a
+     * gesture starts on the pill its window becomes non-touchable and the tap
+     * reaches the app underneath; real fingers keep working otherwise.
+     *
+     * <p>Call and restore on the main thread. Must be followed by
+     * {@link #resumeStopTouch()} once the gesture ends.
+     *
+     * @param startPoints flat x,y gesture down points, the only ones that pick
+     *                    the touch target window.
+     * @return true when the pill was hit and made non-touchable.
+     */
+    static boolean suspendStopTouch(float... startPoints) {
+        synchronized (SessionVeil.class) {
+            View pill = stopPill;
+            WindowManager.LayoutParams params = pillParams;
+            if (pill == null || params == null
+                    || (params.flags & WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE) != 0) {
+                return false;
+            }
+            int[] location = new int[2];
+            pill.getLocationOnScreen(location);
+            int slop = dp(pill.getContext(), 8);
+            if (!touchesStopPill(location[0] - slop, location[1] - slop,
+                    location[0] + pill.getWidth() + slop, location[1] + pill.getHeight() + slop,
+                    startPoints)) {
+                return false;
+            }
+            params.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+            relayoutStopPill(pill, params);
+            return true;
+        }
+    }
+
+    /** Gives the STOP pill back to the human after an agent gesture. */
+    static void resumeStopTouch() {
+        synchronized (SessionVeil.class) {
+            View pill = stopPill;
+            WindowManager.LayoutParams params = pillParams;
+            if (pill == null || params == null
+                    || (params.flags & WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE) == 0) {
+                return;
+            }
+            params.flags &= ~WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+            relayoutStopPill(pill, params);
+        }
+    }
+
+    private static void relayoutStopPill(View pill, WindowManager.LayoutParams params) {
+        try {
+            WindowManager manager = (WindowManager) pill.getContext()
+                    .getSystemService(WindowManager.class);
+            if (manager != null) manager.updateViewLayout(pill, params);
+        } catch (RuntimeException ignored) {
+            // Detached during a screenshot suspend: the next restore carries
+            // the flags, and a stop tap can no longer land on a removed view.
+        }
+    }
+
+    /** Flat x,y hit test, kept Android-free so JVM tests can cover it. */
+    static boolean touchesStopPill(float left, float top, float right, float bottom,
+                                   float... points) {
+        for (int i = 0; i + 1 < points.length; i += 2) {
+            if (points[i] >= left && points[i] <= right
+                    && points[i + 1] >= top && points[i + 1] <= bottom) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static void show(Context context) {
