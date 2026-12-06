@@ -1,4 +1,13 @@
-# Acceptance v0.9.1
+# Acceptance v0.9.2
+
+## Delta v0.9.2 (06/12/2026)
+
+- Audit completo con correzioni: `CapabilityRouter` ora copre tutti i 102 tool MCP e `version-check` impone versione iOS, build number, copertura tool e validità di `mcp-config.example.json`.
+- Dipendenze aggiornate (`@modelcontextprotocol/sdk` 1.32.2, `zod` 4.6.7): `npm audit` pulito e gate CI di nuovo verde.
+- `DeviceUnlock`: la revoca dell'opzione RPC è effettiva subito (niente cache in memoria).
+- `RelayClient`: limite di profondità JSON come LAN/Tailscale; `AllFilesStore`: re-check containment su mkdir/rename/move/copy/delete.
+- Docs allineate (102 tool, 135 test JVM, 49 warning lint, APK 0.9.2). Discovery UDP iOS documentata come non implementata.
+- Verifiche locali: 85 test Node, 135 test JVM (3 skipped su Windows), lint 0 errori, `npm audit` 0 vulnerabilità; CI verde su Node 22/24 e build iOS.
 
 ## Delta v0.9.1 (06/12/2026)
 
@@ -311,13 +320,13 @@ Questi punti richiedono collaudo end-to-end sul telefono.
 ## APK
 
 - Package: `com.example.androidmcp`.
-- versionCode: **38**.
-- versionName: **0.9.1**.
+- versionCode: **39**.
+- versionName: **0.9.2**.
 - minSdk: **30**.
 - targetSdk: **35**.
-- APK: `mcp-android-0.9.1-debug.apk` (fonte primaria: GitHub Release v0.9.1).
+- APK: `mcp-android-0.9.2-debug.apk` (fonte primaria: GitHub Release v0.9.2).
 - Dimensione: vedi asset release (verificata via SHA-256 a ogni pubblicazione).
-- SHA-256: vedi `mcp-android-0.9.1-debug.apk.sha256` nella GitHub Release v0.9.1.
+- SHA-256: vedi `mcp-android-0.9.2-debug.apk.sha256` nella GitHub Release v0.9.2.
 - APK Signature Scheme v2: **valida**.
 - Signer: **1**.
 - Chiave: RSA 2048, Android Debug.
@@ -397,4 +406,4 @@ Misurare separatamente per alcune ore:
 
 ## Stato
 
-Implementazione software/build **completa per v0.9.1**, con secure LAN transport e updater in stile HermesHub. La release è pronta per il collaudo fisico, ma broadcast/routing reale, packet capture su rete fisica, updater su dispositivo reale e consumo batteria non vengono dichiarati verificati finché non vengono provati sul telefono.
+Implementazione software/build **completa per v0.9.2**, con secure LAN transport e updater in stile HermesHub. La release è pronta per il collaudo fisico, ma broadcast/routing reale, packet capture su rete fisica, updater su dispositivo reale e consumo batteria non vengono dichiarati verificati finché non vengono provati sul telefono.

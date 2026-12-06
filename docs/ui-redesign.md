@@ -1,4 +1,4 @@
-> **Documento storico (redesign v0.8.2/v0.8.3):** conservato come riferimento; lo stato verificato corrente è in `docs/acceptance.md` (v0.9.1).
+> **Documento storico (redesign v0.8.2/v0.8.3):** conservato come riferimento; lo stato verificato corrente è in `docs/acceptance.md` (v0.9.2).
 
 # Nuova interfaccia MCP Android
 

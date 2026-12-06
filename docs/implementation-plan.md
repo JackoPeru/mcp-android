@@ -1,4 +1,4 @@
-> **Documento storico (design v0.1, approvato 08/09/2026):** conservato come riferimento del disegno iniziale; lo stato verificato corrente è in `docs/acceptance.md` (v0.9.1).
+> **Documento storico (design v0.1, approvato 08/09/2026):** conservato come riferimento del disegno iniziale; lo stato verificato corrente è in `docs/acceptance.md` (v0.9.2).
 
 # Android MCP - approved design and implementation plan
 

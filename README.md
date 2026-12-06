@@ -11,7 +11,7 @@ App Android + server MCP per usare il proprio telefono da un agente: loop semant
 - Termux >= 0.109 da F-Droid (la versione Play Store è obsoleta) solo se si vuole usare android_shell; il permesso Run commands in Termux environment resta separato e deve essere concesso dall'utente. In Termux serve anche `mkdir -p ~/.termux && grep -q allow-external-apps ~/.termux/termux.properties 2>/dev/null || echo "allow-external-apps=true" >> ~/.termux/termux.properties && termux-reload-settings`. Su OxygenOS aggressivi, togli MCP Android dall'ottimizzazione batteria se i comandi falliscono all'avvio.
 - Shizuku 11+ solo se si vuole usare android_shizuku_shell. Su Android 11+ Shizuku può essere avviato tramite Wireless debugging; se viene avviato come shell il comando gira come UID 2000, se l'utente lo avvia esplicitamente con root gira come UID 0.
 
-La v0.9.1 mantiene i **due trasporti indipendenti** della v0.8.2 e porta l'updater Android allo stesso flusso esplicito usato da HermesHub:
+La release mantiene i **due trasporti indipendenti** della v0.8.2 e l'updater Android segue lo stesso flusso esplicito usato da HermesHub:
 
 - **Controlla → Scarica aggiornamento → Installa aggiornamento**;
 - APK scaricato in `.part`, verificato per dimensione/SHA-256/package/versionCode/firma prima di diventare installabile;
@@ -27,7 +27,7 @@ I listener **TCP RPC** non ascoltano mai su `0.0.0.0` o `::`: vengono legati sol
 
 ## Installazione senza cavo
 
-APK disponibile come fonte primaria dalla **GitHub Release v0.9.1** (`mcp-android-0.9.1-debug.apk` con SHA-256 nel `.sha256` accanto). La copia in `dist/` è solo un artefatto locale di build, non la fonte di installazione. È una build debug firmata per installazione personale, non una release Play Store.
+APK disponibile come fonte primaria dalla **GitHub Release v0.9.2** (`mcp-android-0.9.2-debug.apk` con SHA-256 nel `.sha256` accanto). La copia in `dist/` è solo un artefatto locale di build, non la fonte di installazione. È una build debug firmata per installazione personale, non una release Play Store.
 
 1. Trasferisci l'APK al telefono, ad esempio con Tailscale Taildrop o il tuo servizio file, e aprilo dal telefono. Autorizza l'installazione per l'app da cui lo apri.
 2. Apri MCP Android e abilita il servizio Accessibilità nelle impostazioni Android. Per APK installati esternamente, Android può richiedere prima **Consenti impostazioni con restrizioni** nelle informazioni dell'app.
@@ -216,7 +216,7 @@ Le operazioni concorrenti sono separate per dominio: filesystem, UI e shell hann
 
 ## Consumo batteria
 
-La v0.9.1 conserva la modalità ultra-low-power della v0.7.2 e il dual transport event-driven:
+La modalità ultra-low-power della v0.7.2 e il dual transport event-driven restano invariati:
 
 - il listener TCP resta bloccato su `accept()` quando non arrivano richieste, quindi non esegue polling; HMAC/AES-GCM vengono calcolati solo quando arriva discovery/traffico RPC;
 - il pool RPC mantiene **0 worker permanenti** a riposo e crea thread solo quando arriva una richiesta;
@@ -247,7 +247,7 @@ npm run check
 
 (da `cmd.exe` usa `npm.cmd` al posto di `npm`).
 
-I test verificano configurazione privata, bearer Tailscale legacy, timeout/limiti/redirect, HMAC discovery cross-language, source-IP/subnet validation, handshake server-authenticated, vettori AES-256-GCM Node↔Java, chiavi separate per direzione, anti-replay, assenza del bearer/plaintext sul path LAN, `outcome_unknown` su risposta LAN manomessa, callback VPN, flow DSL, snapshot/diff, capability routing, release identity/firma e discovery dei **102 tool MCP** tramite processo stdio, inclusi i nuovi strumenti media/telefono/Health Connect/relay. La build Android esegue anche unit test e lint. I test desktop/JVM **non** dimostrano ancora broadcast/routing reale su uno specifico telefono/router né consumo batteria fisico. Risultati finali: `docs/acceptance.md` (stato v0.9.1).
+I test verificano configurazione privata, bearer Tailscale legacy, timeout/limiti/redirect, HMAC discovery cross-language, source-IP/subnet validation, handshake server-authenticated, vettori AES-256-GCM Node↔Java, chiavi separate per direzione, anti-replay, assenza del bearer/plaintext sul path LAN, `outcome_unknown` su risposta LAN manomessa, callback VPN, flow DSL, snapshot/diff, capability routing, release identity/firma e discovery dei **102 tool MCP** tramite processo stdio, inclusi i nuovi strumenti media/telefono/Health Connect/relay. La build Android esegue anche unit test e lint. I test desktop/JVM **non** dimostrano ancora broadcast/routing reale su uno specifico telefono/router né consumo batteria fisico. Risultati finali: `docs/acceptance.md` (stato v0.9.2).
 
 Per ricompilare servono JDK 17 o successivo e Android SDK 35. `build-android.ps1` trova SDK e Java locali, incluso l'eventuale JDK portatile ignorato in `.tools/jdk17`, esegue build/test/lint e aggiorna APK e checksum in `dist`. `publish-release.ps1` ripete le verifiche e pubblica la release GitHub dalla macchina locale. Non cambia variabili di sistema né usa ADB. Il progetto include Gradle Wrapper.
 

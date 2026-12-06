@@ -5,8 +5,8 @@
   <key>CFBundleName</key><string>MCP iOS</string>
   <key>CFBundleDisplayName</key><string>MCP iOS</string>
   <key>CFBundleIdentifier</key><string>com.example.mcpios</string>
-  <key>CFBundleShortVersionString</key><string>0.9.1</string>
-  <key>CFBundleVersion</key><string>36</string>
+  <key>CFBundleShortVersionString</key><string>0.9.2</string>
+  <key>CFBundleVersion</key><string>37</string>
   <key>UILaunchStoryboardName</key><string></string>
   <key>UISupportedInterfaceOrientations</key>
   <array><string>UIInterfaceOrientationPortrait</string></array>
