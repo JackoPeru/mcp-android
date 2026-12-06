@@ -1,4 +1,4 @@
-# Limiti condivisi bridge/app (v0.8.19)
+# Limiti condivisi bridge/app (v0.9.1)
 
 Tabella unica dei limiti validati da entrambi i lati. Il bridge rifiuta prima dell'invio; l'app rivalida prima dell'esecuzione.
 
