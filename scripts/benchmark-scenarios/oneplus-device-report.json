@@ -1,0 +1,78 @@
+{
+  "title": "Inventario OnePlus in italiano: versione Android, patch e memoria",
+  "startSelector": { "packageName": "com.android.launcher", "text": "Impostazioni" },
+  "actions": [
+    {
+      "method": "launch_app",
+      "params": { "packageName": "com.android.settings" },
+      "waitSelector": { "packageName": "com.android.settings", "viewId": "android:id/title", "text": "Wi-Fi" }
+    },
+    {
+      "method": "scroll",
+      "params": { "direction": "down" },
+      "waitSelector": { "packageName": "com.android.settings", "viewId": "android:id/title", "text": "Batteria" }
+    },
+    {
+      "method": "scroll",
+      "params": { "direction": "down" },
+      "waitSelector": { "packageName": "com.android.settings", "viewId": "android:id/title", "text": "Informazioni sul dispositivo" }
+    },
+    {
+      "method": "ui_click",
+      "params": { "packageName": "com.android.settings", "viewId": "android:id/title", "text": "Informazioni sul dispositivo" },
+      "waitSelector": { "packageName": "com.android.settings", "viewId": "android:id/title", "text": "Versione Android" },
+      "settleAfter": true
+    },
+    {
+      "method": "ui_click",
+      "params": { "packageName": "com.android.settings", "viewId": "android:id/title", "text": "Versione Android" },
+      "waitSelector": { "packageName": "com.android.settings", "viewId": "android:id/title", "text": "Aggiornamento della sicurezza Android" },
+      "captures": [
+        {
+          "name": "androidVersion",
+          "selector": { "packageName": "com.android.settings", "viewId": "android:id/summary", "text": "12" }
+        },
+        {
+          "name": "securityPatch",
+          "selector": { "packageName": "com.android.settings", "viewId": "android:id/summary", "textContains": "dicembre" }
+        }
+      ]
+    },
+    {
+      "method": "global_action",
+      "params": { "action": "back" },
+      "waitSelector": { "packageName": "com.android.settings", "viewId": "android:id/title", "text": "Memoria" }
+    },
+    {
+      "method": "ui_click",
+      "params": { "packageName": "com.android.settings", "viewId": "android:id/title", "text": "Memoria" },
+      "waitTimeoutMs": 6000,
+      "waitSelector": { "packageName": "com.android.settings", "viewId": "com.android.settings:id/txt_total", "textContains": "GB" },
+      "captures": [
+        {
+          "name": "storageUsed",
+          "selector": { "packageName": "com.android.settings", "viewId": "com.android.settings:id/txt_used", "textContains": "GB" }
+        },
+        {
+          "name": "storageTotal",
+          "selector": { "packageName": "com.android.settings", "viewId": "com.android.settings:id/txt_total", "textContains": "GB" }
+        }
+      ]
+    },
+    {
+      "method": "global_action",
+      "params": { "action": "back" },
+      "waitSelector": { "packageName": "com.android.settings", "viewId": "android:id/title", "text": "Versione Android" }
+    },
+    {
+      "method": "global_action",
+      "params": { "action": "back" },
+      "waitSelector": { "packageName": "com.android.settings", "viewId": "android:id/title", "text": "Informazioni sul dispositivo" }
+    },
+    {
+      "method": "global_action",
+      "params": { "action": "back" },
+      "waitSelector": { "packageName": "com.android.launcher", "text": "Impostazioni" }
+    }
+  ]
+}

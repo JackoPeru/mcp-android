@@ -17,7 +17,7 @@ L'app iOS non implementa il responder UDP di discovery: il bridge richiede
 | LAN | HMAC discovery + `/hello` + AES-256-GCM | `/hello` + AES-256-GCM con URL esplicito |
 | Tailscale | bearer su tunnel WireGuard | identico |
 | Token | 64 hex, Keystore cifrato | 64 hex, Keychain |
-| Bridge | `ANDROID_MCP_*` + `android_*` (102+batch) | `IOS_MCP_*` + `ios_*` (28+batch) |
+| Bridge | `ANDROID_MCP_*` + `android_*` (103 tool) | `IOS_MCP_*` + `ios_*` (28+batch) |
 
 I token non sono intercambiabili tra le due app.
 

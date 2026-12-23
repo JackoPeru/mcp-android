@@ -60,7 +60,8 @@ if (!buildScript.includes('mcp-android-$version-debug.apk')) {
 }
 
 const toolDefinitions = bridge.match(/^\s*\['[a-z_]+', '/gm) ?? [];
-const toolCount = toolDefinitions.length + 1; // +1 for android_batch, registered separately
+const bridgeOnlyTools = bridge.match(/server\.registerTool\('android_[a-z_]+'/g) ?? [];
+const toolCount = toolDefinitions.length + bridgeOnlyTools.length;
 // Single source of truth is bridge/server.js definitions: tests must agree
 // with it instead of version-check pinning its own hardcoded expectation.
 const testSources = ['../tests/mcp.test.js', '../tests/transport.test.js']
@@ -88,7 +89,7 @@ for (const match of docs.matchAll(/(\d+)\s+tool MCP|dei\s+(\d+)\s+tool/g)) {
   if (claimed !== toolCount) fail(`Docs claim ${claimed} MCP tools, server has ${toolCount}`);
 }
 const parityAndroidTools = fs.readFileSync(new URL('../docs/ios-parity.md', import.meta.url), 'utf8')
-  .match(/`android_\*`\s*\((\d+)\+batch\)/)?.[1];
+  .match(/`android_\*`\s*\((\d+) tool\)/)?.[1];
 if (Number(parityAndroidTools) !== toolCount) {
   fail(`docs/ios-parity.md claims ${parityAndroidTools} Android tools, server has ${toolCount}`);
 }

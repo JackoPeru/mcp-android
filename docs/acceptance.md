@@ -2,7 +2,7 @@
 
 ## Delta v0.9.2 (06/12/2026)
 
-- Audit completo con correzioni: `CapabilityRouter` ora copre tutti i 102 tool MCP e `version-check` impone versione iOS, build number, copertura tool e validità di `mcp-config.example.json`.
+- Audit completo con correzioni: `CapabilityRouter` copre le operazioni Android della release. `version-check` impone versione iOS, build number, copertura tool e validità di `mcp-config.example.json`.
 - Dipendenze aggiornate (`@modelcontextprotocol/sdk` 1.32.2, `zod` 4.6.7): `npm audit` pulito e gate CI di nuovo verde.
 - `DeviceUnlock`: la revoca dell'opzione RPC è effettiva subito (niente cache in memoria).
 - `RelayClient`: limite di profondità JSON come LAN/Tailscale; `AllFilesStore`: re-check containment su mkdir/rename/move/copy/delete.
@@ -117,7 +117,7 @@
 ## Scope verificato
 
 - Bridge MCP stdio + trasporto TCP autenticato verso il telefono.
-- **102 tool MCP** (65 della v0.7 più i 37 aggiunti fino alla v0.9.1).
+- Catalogo v0.9.1 con **102 strumenti** (65 della v0.7 più 37).
 - Dual transport:
   - LAN Wi-Fi RFC1918 su TCP 8765;
   - Tailscale 100.64.0.0/10 su TCP 8765;
@@ -271,7 +271,7 @@ Questi punti richiedono collaudo end-to-end sul telefono.
   - cache endpoint LAN validata;
   - invalidazione cache LAN dopo errore di trasporto e fallback della chiamata successiva;
   - UI dual transport;
-  - discovery dei 102 tool MCP tramite stdio.
+  - discovery tramite stdio del catalogo della release.
 - `build-android.ps1`: assembleDebug + testDebugUnitTest + lintDebug completati.
 - Android/JVM: **135 test, 0 failure, 0 error, 3 skipped** (i 3 skipped sono i test symlink di `AllFilesStoreTest`, non supportati su Windows):
   - ActionRegistryTest: 2
